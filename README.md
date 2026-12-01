@@ -4,6 +4,8 @@ Clash-Client 去广告模块、抓广告诊断和相关脚本，按应用分目�
 
 适用于支持 Surge 风格模块、JavaScript 与 HTTPS 解密的 Clash-Client；普通 Mihomo 内核不能直接执行 `.sgmodule` 和这些响应脚本。
 
+另提供 [anti-AD 配置覆写脚本](demo/anti-ad.js)，用于通过 Mihomo 域名规则拦截广告，无需 HTTPS 解密。使用方法见 [Demo 说明](demo/README.md#anti-ad-域名拦截)。
+
 ## 在线访问
 
 以下远程入口在文件推送到本仓库后可用。GitHub Pages 需在仓库设置中启用。
@@ -48,12 +50,31 @@ Clash-Client 去广告模块、抓广告诊断和相关脚本，按应用分目�
 | [Demo 模块](https://github.com/s20210117/module-mihomo/blob/main/demo/demo.sgmodule) | [访问](https://raw.githack.com/s20210117/module-mihomo/main/demo/demo.sgmodule) | [访问](https://s20210117.github.io/module-mihomo/demo/demo.sgmodule) | [访问](https://raw.githubusercontent.com/s20210117/module-mihomo/main/demo/demo.sgmodule) |
 | [模块脚本](https://github.com/s20210117/module-mihomo/blob/main/demo/module.js) | [访问](https://raw.githack.com/s20210117/module-mihomo/main/demo/module.js) | [访问](https://s20210117.github.io/module-mihomo/demo/module.js) | [访问](https://raw.githubusercontent.com/s20210117/module-mihomo/main/demo/module.js) |
 | [覆写脚本](https://github.com/s20210117/module-mihomo/blob/main/demo/demo.js) | [访问](https://raw.githack.com/s20210117/module-mihomo/main/demo/demo.js) | [访问](https://s20210117.github.io/module-mihomo/demo/demo.js) | [访问](https://raw.githubusercontent.com/s20210117/module-mihomo/main/demo/demo.js) |
+| [anti-AD 配置覆写脚本](https://github.com/s20210117/module-mihomo/blob/main/demo/anti-ad.js) | [访问](https://raw.githack.com/s20210117/module-mihomo/main/demo/anti-ad.js) | [访问](https://s20210117.github.io/module-mihomo/demo/anti-ad.js) | [访问](https://raw.githubusercontent.com/s20210117/module-mihomo/main/demo/anti-ad.js) |
 
 ## 使用
+
+### 应用去广告模块
 
 在客户端模块列表添加对应去广告模块。除虎牙外，正式模块会下载本仓库的 JS；无需单独导入脚本。HTTPS 接口处理需要开启解密并信任客户端的 CA 证书。模块不引用广告 YAML 或 MRS，日常不需要运行诊断接收器。
 
 知乎与虎牙模块包含各自的域名规则。爱奇艺、Reddit 和 YouTube 通过接口匹配与响应脚本处理。各模块的范围、来源和已知限制见应用目录的 README。
+
+### anti-AD 域名拦截
+
+[demo/anti-ad.js](demo/anti-ad.js) 适用于支持 `main(config)` 配置覆写及 Mihomo MRS 规则集的客户端，例如 FlClash。脚本添加远程规则集 `anti-ad`，并将 `RULE-SET,anti-ad,REJECT` 放到配置原有规则之前，无需安装 MITM 证书或导入去广告模块。
+
+在客户端保存脚本后，将它绑定到正在使用的配置，应用配置并选择“规则”模式。脚本会自行定义和下载规则集，无需再到“自定义 → 规则集”重复导入。具体菜单步骤见 [Demo 说明](demo/README.md#anti-ad-域名拦截)。
+
+当前脚本使用 `interval: 0`，不定时更新规则文件；首次没有可用缓存时仍会下载。需要定时更新时，可将其改为 `86400`，即每 24 小时更新一次。域名拦截的效果取决于规则覆盖范围，不能按同一域名下的 URL 路径或响应内容删除广告。
+
+## 安卓端兼容性
+
+应用去广告模块在安卓客户端运行时，需支持 Surge 风格 `.sgmodule`、HTTPS 解密、URL 重写及本仓库使用的 JavaScript 请求/响应接口。YouTube 模块还需要二进制正文读写支持；抓广告诊断需要脚本能够向 `collector` 发送 HTTP 请求。是否具备这些能力，应以具体客户端及版本为准。anti-AD 配置覆写脚本使用域名规则，其要求见上文。
+
+在安卓系统中安装用户 CA 后，目标 App 是否信任该证书，取决于其网络安全配置与证书校验实现。部分 App 不信任用户 CA，证书固定也可能阻止解密；浏览器能够解密，不代表对应 App 同样可用。将 CA 加入系统证书库通常需要额外权限，也不能自动解决证书固定。相关情况见[安卓端 MITM 与证书信任讨论](https://github.com/2dust/v2rayNG/issues/4336)。
+
+本仓库尚未完成安卓端适配与真机验证。同一应用的安卓端与苹果端可能使用不同接口和数据结构，需分别确认 HTTPS 解密、脚本执行与广告过滤效果。
 
 ## 本地下载
 
@@ -94,7 +115,7 @@ python3 -B -u zhihu/capture_server.py
 ## 目录
 
 - `zhihu/`、`iqiyi/`、`huya/`、`reddit/`、`youtube/`：模块、JS、诊断接收器与说明。
-- `demo/`：简单模块和覆写脚本示例。
+- `demo/`：简单模块、策略组覆写和 anti-AD 域名拦截脚本示例。
 - `serve.py`：独立的本地下载服务。
 
 ## HTTPS 解密与证书固定
