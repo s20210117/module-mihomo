@@ -1,8 +1,10 @@
-# 知乎去广告 1.0.21
+# 知乎去广告 1.0.22
 
 处理推荐、热榜、回答信息流、正文广告卡、评论广告及搜索建议中的明确广告标记。模块包含两个 HTTPDNS 精确域名规则与四条已观察的 IP 规则，URL 重写和响应脚本继续处理对应接口。
 
 普通文章、视频、评论、会员状态及未知卡片保留；未知结构、失败响应和非 JSON 原样放行。配置需开启域名嗅探并允许识别纯 IP 连接，相关 IP 是已观察值，可能随服务变化。
+
+改写 JSON 时，超出 JavaScript 安全整数范围的数值保留原始数字文本，避免正常内容的 ID 丢失精度。
 
 字段依据为 [blackmatrix7 哲也同学](https://github.com/blackmatrix7/ios_rule_script/blob/master/script/zheye/zheye.snippet)及[原始响应脚本](https://gist.github.com/blackmatrix7/f5f780d0f56b319b6ad9848fd080bb18)。模块为只保留去广告范围的独立实现。
 

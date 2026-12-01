@@ -2,7 +2,7 @@
 #!desc=阻止知乎 HTTPDNS/QUIC 绕过模块，拦截广告接口，并清理推荐、热榜、回答信息流、正文广告卡与搜索建议中的明确广告标记。
 #!author=codex
 #!type=
-#!version=1.0.21
+#!version=1.0.22
 #!date=2026-12-01
 #!tag=知乎去广告
 #!openurl=https://github.com/s20210117/module-mihomo

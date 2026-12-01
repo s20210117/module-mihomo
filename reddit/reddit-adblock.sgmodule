@@ -2,8 +2,8 @@
 #!desc=清理首页、热门、社区信息流和评论区的明确广告数据，记录处理日志。
 #!author=codex
 #!type=
-#!version=1.0.0
-#!date=2026-11-27
+#!version=1.0.1
+#!date=2026-12-01
 #!tag=Reddit去广告
 #!openurl=https://github.com/s20210117/module-mihomo
 #!system=ios, mac

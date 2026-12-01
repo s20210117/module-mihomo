@@ -2,8 +2,8 @@
 #!desc=清理开屏广告开关、页面广告卡片与播放器广告数据，记录处理日志。
 #!author=codex
 #!type=
-#!version=1.0.13
-#!date=2026-11-27
+#!version=1.0.14
+#!date=2026-12-01
 #!tag=爱奇艺去广告
 #!openurl=https://github.com/s20210117/module-mihomo
 #!system=ios, mac

@@ -44,6 +44,35 @@
         return value !== null && typeof value === "object" && !Array.isArray(value);
     }
 
+    // 客户端独立执行各脚本；三个 JSON 过滤器内置相同的 ES5 数字保护逻辑。
+    function losslessJSON(text) {
+        var prefix = "__mihomo_json_number_", originals = Object.create(null), count = 0;
+        // 字符串也可能用 Unicode 转义拼出标记，选前先解码这些 ASCII 字符。
+        var decoded = text.replace(/\\u([0-9a-f]{4})/gi, function (_, hex) {
+            return String.fromCharCode(parseInt(hex, 16));
+        });
+        while (decoded.indexOf(prefix) !== -1) prefix += "_";
+        // 只保护值位置的数字，跳过字符串和非法数字键，仍由 JSON.parse 校验语法。
+        var protectedText = text.replace(/"(?:\\[\s\S]|[^"\\])*(?:"|\\?$)|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?(?=[ \t\r\n]*(?:[,}\]]|$))/g, function (token) {
+            if (token.charAt(0) === '"' || Math.abs(Number(token)) <= 9007199254740991) return token;
+            var marker = prefix + count++;
+            originals[marker] = token;
+            return '"' + marker + '"';
+        });
+        var markers = new RegExp('"' + prefix + '[0-9]+"', "g");
+        return {
+            value: JSON.parse(protectedText),
+            number: function (value) {
+                return typeof value === "string" && Object.prototype.hasOwnProperty.call(originals, value) ? originals[value] : value;
+            },
+            stringify: function (value) {
+                return JSON.stringify(value).replace(markers, function (token) {
+                    return originals[token.slice(1, -1)];
+                });
+            }
+        };
+    }
+
     function marked(value, key) {
         return Object.prototype.hasOwnProperty.call(value, key) &&
             value[key] !== null && value[key] !== false &&
@@ -195,7 +224,8 @@
             return {};
         }
 
-        var body = JSON.parse(response.body);
+        var json = losslessJSON(response.body);
+        var body = json.value;
         if (!object(body)) {
             trace.reason = "跳过：JSON 根节点格式不符";
             return {};
@@ -277,7 +307,7 @@
         }
         if (!changed) trace.reason = trace.before === null && !detail ?
             "响应结构未识别，保留原响应" : "未发现可移除广告，保留原响应";
-        return changed ? { body: JSON.stringify(body) } : {};
+        return changed ? { body: json.stringify(body) } : {};
     }
 
     var result = {};

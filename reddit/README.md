@@ -1,8 +1,10 @@
-# Reddit 去广告 1.0.0
+# Reddit 去广告 1.0.1
 
 处理 `gql.reddit.com/` 和 `gql-fed.reddit.com/` 的 GraphQL 响应：移除首页、热门、社区和新闻信息流中的 `AdPost`、包含 `AdMetadataCell` 的条目，以及评论区 `pdpCommentsAds.adPosts`。
 
 保留正常帖子、评论、分页游标、GraphQL 错误、NSFW 设置、未知卡片和会员状态。无广告、非 JSON 与失败响应原样放行。
+
+改写 JSON 时，超出 JavaScript 安全整数范围的数值保留原始数字文本，避免正常内容的 ID 丢失精度。
 
 字段依据为 [srcreigh 原始脚本](https://gist.github.com/srcreigh/2bc8687aace702698d4b8b0b51637bc5)和[作者的 iOS 实测说明](https://www.reddit.com/r/selfhosted/comments/1nxyugk/how_to_block_ads_in_reddit_ios_app_via_selfhosted/)。既有手机日志确认脚本执行 365 次，29 次响应被修改，累计移除信息流广告 38 条、评论广告 66 条；结果仅代表当时环境。
 
