@@ -1,9 +1,9 @@
 #!name=Reddit抓广告诊断
-#!desc=记录 Reddit GraphQL 接口的字段结构、类型和广告数量，响应原样放行。
+#!desc=记录 Reddit GraphQL 响应格式、字段结构、类型和广告数量，响应原样放行。
 #!author=codex
 #!type=
-#!version=1.0.0
-#!date=2026-11-27
+#!version=1.0.1
+#!date=2026-12-02
 #!tag=Reddit抓广告诊断
 #!openurl=https://github.com/s20210117/module-mihomo
 #!system=ios, mac

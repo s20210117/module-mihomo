@@ -25,6 +25,25 @@
         }
     }
 
+    function header(headers, name) {
+        if (!headers || typeof headers !== "object") return "";
+        var keys = Object.keys(headers);
+        for (var i = 0; i < keys.length; i++) {
+            if (keys[i].toLowerCase() === name) return String(headers[keys[i]] || "");
+        }
+        return "";
+    }
+
+    function contentType(headers) {
+        var value = header(headers, "content-type").split(";", 1)[0].trim().toLowerCase();
+        return value.length <= 128 && /^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/.test(value) ? value : "";
+    }
+
+    function contentEncoding(headers) {
+        var value = header(headers, "content-encoding").toLowerCase().replace(/\s+/g, "");
+        return value.length <= 64 && /^(?:identity|gzip|deflate|br|zstd)(?:,(?:identity|gzip|deflate|br|zstd))*$/.test(value) ? value : "";
+    }
+
     function summarize(body) {
         var paths = [], seen = Object.create(null), arrays = [], types = Object.create(null);
         var nodes = 0, truncated = false;
@@ -70,6 +89,8 @@
         if (!target) return done();
         var text = typeof response.body === "string" ? response.body : "";
         var status = Number(response.statusCode || response.status || 0);
+        var mediaType = contentType(response.headers);
+        var encoding = contentEncoding(response.headers);
         var structure = { paths: [], arrays: [], types: {}, truncated: false };
         var format = "empty";
         if (text) {
@@ -82,10 +103,19 @@
             version: 1,
             capturedAt: Date.now(),
             request: { method: method, url: "https://" + target[1].toLowerCase() + "/" },
-            response: { status: status, format: format, bodyCharacters: text.length },
+            response: {
+                status: status,
+                format: format,
+                bodyCharacters: text.length,
+                contentType: mediaType,
+                contentEncoding: encoding
+            },
             structure: structure
         };
         log(target[1].toLowerCase() + " | HTTP " + status + " | " + format +
+            " | Content-Type=" + (mediaType || "unknown") +
+            " Content-Encoding=" + (encoding || "unknown") +
+            " bodyCharacters=" + text.length +
             " | AdPost=" + (structure.types.AdPost || 0) +
             " AdMetadataCell=" + (structure.types.AdMetadataCell || 0) +
             (structure.truncated ? " | 结构已截断" : ""));

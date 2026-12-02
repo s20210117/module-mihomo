@@ -6,6 +6,7 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
+import re
 import threading
 
 
@@ -44,10 +45,21 @@ def valid_record(record):
         and set(request) == {"method", "url"}
         and request["method"] in ("", "GET", "POST", "HEAD")
         and request["url"] in ("https://gql.reddit.com/", "https://gql-fed.reddit.com/")
-        and set(response) == {"status", "format", "bodyCharacters"}
+        and {"status", "format", "bodyCharacters"} <= set(response)
+        <= {"status", "format", "bodyCharacters", "contentType", "contentEncoding"}
         and isinstance(response["status"], int)
         and response["format"] in ("json", "non-json", "empty")
         and isinstance(response["bodyCharacters"], int)
+        and isinstance(response.get("contentType", ""), str)
+        and (response.get("contentType", "") == "" or (
+            len(response["contentType"]) <= 128
+            and re.fullmatch(r"[a-z0-9!#$&^_.+-]+/[a-z0-9!#$&^_.+-]+", response["contentType"]) is not None
+        ))
+        and isinstance(response.get("contentEncoding", ""), str)
+        and (response.get("contentEncoding", "") == "" or (
+            len(response["contentEncoding"]) <= 64
+            and re.fullmatch(r"(?:identity|gzip|deflate|br|zstd)(?:,(?:identity|gzip|deflate|br|zstd))*", response["contentEncoding"]) is not None
+        ))
         and set(structure) == {"paths", "arrays", "types", "truncated"}
         and isinstance(structure["paths"], list)
         and len(structure["paths"]) <= 800

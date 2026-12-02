@@ -68,6 +68,33 @@ Clash-Client 去广告模块、抓广告诊断和相关脚本，按应用分目�
 
 当前脚本使用 `interval: 0`，不定时更新规则文件；首次没有可用缓存时仍会下载。需要定时更新时，可将其改为 `86400`，即每 24 小时更新一次。域名拦截的效果取决于规则覆盖范围，不能按同一域名下的 URL 路径或响应内容删除广告。
 
+### v2rayNG 使用 anti-AD
+
+v2rayNG 可以通过 GeoSite DAT 资源文件和域名路由拦截广告。以下文件由 [DustinWin/ruleset_geodata](https://github.com/DustinWin/ruleset_geodata) 第三方打包，其中 `ads` 分组的数据源为 [anti-AD](https://github.com/privacy-protection-tools/anti-AD)。单独将资源命名为 `anti-ad.dat`，避免替换内置 `geosite.dat` 后影响其他路由规则。
+
+1. 打开左上角“☰ → 资源文件 → ＋ → 添加 URL”。
+2. “备注”完整填写 **`anti-ad.dat`（包含 `.dat` 后缀）**，“URL”填写以下地址，然后点击右上角“✓”保存。这里的备注就是保存的文件名，客户端不会自动补上 `.dat`。
+
+   ```text
+   https://github.com/DustinWin/ruleset_geodata/releases/download/mihomo-geodata/geosite.dat
+   ```
+
+3. 返回“资源文件”，点击右上角的云朵下载按钮。保存 URL 后还需执行下载，等 `anti-ad.dat` 显示文件大小和更新时间，再继续添加路由。
+4. 返回主页，打开“☰ → 路由设置 → ＋”，填写：
+
+   | 字段 | 内容 |
+   | --- | --- |
+   | 备注 | `anti-AD 去广告` |
+   | domain | `ext:anti-ad.dat:ads` |
+   | outboundTag | `block` |
+
+5. 其余匹配条件保持默认，点击“✓”保存。确认该规则已启用，并将它拖到普通直连、代理规则之前；规则按从上到下的顺序匹配。
+6. 停止并重新启动代理，使资源文件和路由规则生效。
+
+后续更新时，回到“资源文件”再次点击下载按钮，完成后重新启动代理。该方式使用 DAT 域名列表，无需 MITM 或 CA 证书，也无需导入本仓库的 JavaScript 脚本。广告与正常内容共用域名时，域名规则通常无法单独去除其中的广告。
+
+菜单与字段已按 [v2rayNG 资源文件实现](https://github.com/2dust/v2rayNG/blob/master/V2rayNG/app/src/main/java/com/v2ray/ang/ui/mobile/UserAssetActivity.kt)及[路由编辑实现](https://github.com/2dust/v2rayNG/blob/master/V2rayNG/app/src/main/java/com/v2ray/ang/ui/mobile/RoutingEditActivity.kt)核对；外部 DAT 引用格式见 [Xray 路由文档](https://xtls.github.io/config/routing.html)。尚未进行 v2rayNG 真机验证。
+
 ## 安卓端兼容性
 
 应用去广告模块在安卓客户端运行时，需支持 Surge 风格 `.sgmodule`、HTTPS 解密、URL 重写及本仓库使用的 JavaScript 请求/响应接口。YouTube 模块还需要二进制正文读写支持；抓广告诊断需要脚本能够向 `collector` 发送 HTTP 请求。是否具备这些能力，应以具体客户端及版本为准。anti-AD 配置覆写脚本使用域名规则，其要求见上文。
