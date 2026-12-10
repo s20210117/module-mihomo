@@ -1,5 +1,5 @@
 // 接口与广告字段参考 QingRex/LoonKissSurge 的爱奇艺模块（原作者可莉）。
-// 独立精简实现，仅处理明确广告字段。
+// 独立精简实现，处理明确广告字段与首页短视频横滑推荐卡片。
 (function () {
     "use strict";
     var result = {}, changes = [], endpoint = "", json = null;
@@ -89,6 +89,15 @@
         });
         return removed;
     }
+    function cleanShortVideoCards(body) {
+        if (!Array.isArray(body.cards)) return 0;
+        var before = body.cards.length;
+        // 既有抓包的首页横滑短视频卡片；移除整个容器，避免留下标题和空框。
+        body.cards = body.cards.filter(function (card) {
+            return !(object(card) && card.alias_name === "waterfall_short_sideslip");
+        });
+        return before - body.cards.length;
+    }
     function pruneBlockClass(node, depth) {
         if (!node || typeof node !== "object" || depth > 24) return 0;
         var removed = 0;
@@ -142,6 +151,10 @@
                 json = losslessJSON(res.body);
                 var body = json.value;
                 if (object(body)) {
+                    if (host === "cards.iqiyi.com" && /^\/(?:views_home\/3\.0\/qy_home|waterfall\/3\.0\/feed)\/?$/.test(path)) {
+                        var removedShortVideos = cleanShortVideoCards(body);
+                        if (removedShortVideos) changes.push("短视频推荐卡片 " + removedShortVideos + " 条");
+                    }
                     if (cards || waterfall || comments) {
                         var removedCards = waterfall ? pruneBlockClass(body, 0) : cleanCardArrays(body, 0);
                         if (removedCards) changes.push((waterfall ? "block_class 广告对象 " : "广告卡片 ") + removedCards + " 条");
