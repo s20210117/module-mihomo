@@ -1,6 +1,12 @@
-# Reddit 去广告 1.0.2
+# Reddit 去广告 1.0.3
 
 处理 `gql.reddit.com/` 和 `gql-fed.reddit.com/` 的 GraphQL 响应：移除首页、热门、社区和新闻信息流中的 `AdPost`、包含 `AdMetadataCell` 的条目，以及评论区 `pdpCommentsAds.adPosts`。
+
+1.0.3 补充 `alb.reddit.com/i.gif` 广告像素和 `pi.reddit.com/v4/p` 广告标识上报的精确路径过滤，本次记录分别包含 20 次与 43 次请求。前者也出现在 GraphQL 的 `AdEvent` 回调中；后者的表单包含 `request_apple_ios_aid`、`platform_device_id` 等广告及设备标识字段。
+
+另外覆盖广告响应中明确引用的 DoubleClick `/ddm/trackimp/`、`/ddm/trackclk/` 和 Kochava 曝光、点击回调。这些第三方路径只有响应引用证据，本批记录未观察到实际发出请求。认证、设备证明及 GraphQL 请求不在新增拒绝路径内。
+
+此次未修改响应 JS。离线回放 204 条 GraphQL 响应，其中 16 条被过滤，包括一条冷启动的两段 `multipart/mixed` 响应，移除 2 条信息流广告。完整核对见 [HTTP 记录核对](../docs/http-audit-2026-12-25.md)，手机实际效果仍需复测。
 
 保留正常帖子、评论、分页游标、GraphQL 错误、NSFW 设置、未知卡片和会员状态。无广告、非 JSON 与失败响应原样放行。
 

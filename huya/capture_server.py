@@ -93,6 +93,8 @@ def allowed_host(host):
         "diy-assets.msstatic.com",
         "hyext-sdk.msstatic.com",
         "fileserver.cdn.huya.com",
+        "y2261a742d6a43b3-i5yf56tp.ext.huya.com",
+        "f38fbccbe9d6e02b-7q5dta52.ext.huya.com",
     }
 
 

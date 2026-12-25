@@ -1,9 +1,9 @@
 #!name=爱奇艺去广告
-#!desc=清理开屏广告开关、页面广告卡片、首页短视频横滑推荐与播放器广告数据，记录处理日志。
+#!desc=清理开屏、页面与播放器广告，过滤首页短视频推荐、顶部运营插入频道及广告上报。
 #!author=codex
 #!type=
-#!version=1.0.15
-#!date=2026-12-08
+#!version=1.0.18
+#!date=2026-12-25
 #!tag=爱奇艺去广告
 #!openurl=https://github.com/s20210117/module-mihomo
 #!system=ios, mac
@@ -14,9 +14,12 @@
 #!arguments-desc=debug：日志开关，true 开启，false 关闭。
 
 [General]
-force-http-engine-hosts = access.if.iqiyi.com, api.iqiyi.com, cards.iqiyi.com, comment-card.iqiyi.com, iface2.iqiyi.com, kjp.cupid.iqiyi.com, t7z.cupid.iqiyi.com, 116.211.198.237, 111.63.147.158, 103.44.59.54, 59.39.2.11
+force-http-engine-hosts = access.if.iqiyi.com, api.iqiyi.com, cards.iqiyi.com, comment-card.iqiyi.com, iface2.iqiyi.com, kjp.cupid.iqiyi.com, t7z.cupid.iqiyi.com, 116.211.198.237, 111.63.147.158, 103.44.59.54, 59.39.2.11, msg.qy.net, api-access.pangolin-sdk-toutiao.com, api-access.pangolin-sdk-toutiao1.com, api-access.pangolin-sdk-toutiao-b.com, log-api.pangolin-sdk-toutiao-b.com
 
 [URL Rewrite]
+^https?://msg\.qy\.net/act/?\?(?:[^#]*&)?(?:ecscene|ecchannel|tradescene)=[^#]*$ - reject
+^https?://api-access\.pangolin-sdk-toutiao(?:1|-b)?\.com/api/ad/union/ - reject-dict
+^https?://log-api\.pangolin-sdk-toutiao-b\.com/service/2/app_log/?(?:\?|$) - reject-dict
 ^https?://(?:kjp|t7z)\.cupid\.iqiyi\.com/(?:dsp_track[0-9]*|track[0-9]*|ssp_track)/?(?:\?|$) - reject-dict
 ^https?://(?:kjp|t7z)\.cupid\.iqiyi\.com/mixer/?(?:\?|$) - reject-dict
 ^https?://iface2\.iqiyi\.com/views_pop/3\.0/component/(?:sales_promotion|sales_promotion_degrade)/?(?:\?|$) - reject-dict
@@ -32,10 +35,11 @@ iqiyi-gateway-cards = type=http-response, pattern=^https?://(?:access\.if\.iqiyi
 iqiyi-cards = type=http-response, pattern=^https?://cards\.iqiyi\.com/(?:views_home/3\.0/qy_home|views_category/3\.0/(?:category_home|categorylib_content|film_hybrid|cloud_cinema_home)|views_plt/3\.0/(?:player_tabs_v2|album_comic/card_view_v2)|views_pgc/3\.0/pgc_dynamic_state|views_search/3\.0/(?:hot_query_)?search|waterfall(?:-plt)?/3\.0/feed)/?(?:\?|$), requires-body=true, max-size=4194304, timeout=5, argument=debug={{{debug}}}, script-path=https://raw.githubusercontent.com/s20210117/module-mihomo/main/iqiyi/iqiyi-adblock.js
 iqiyi-comments = type=http-response, pattern=^https?://comment-card\.iqiyi\.com/views_comment/3\.0/long_video_comments/?(?:\?|$), requires-body=true, max-size=4194304, timeout=5, argument=debug={{{debug}}}, script-path=https://raw.githubusercontent.com/s20210117/module-mihomo/main/iqiyi/iqiyi-adblock.js
 iqiyi-config = type=http-response, pattern=^https?://(?:iface2\.iqiyi\.com/fusion/3\.0|api\.iqiyi\.com/3f4/iface2\.iqiyi\.com/fusion/3\.0)/(?:common_switch|bundle/common)/?(?:\?|$), requires-body=true, max-size=2097152, timeout=5, argument=debug={{{debug}}}, script-path=https://raw.githubusercontent.com/s20210117/module-mihomo/main/iqiyi/iqiyi-adblock.js
+iqiyi-top-menu = type=http-response, pattern=^https?://(?:iface2\.iqiyi\.com|api\.iqiyi\.com/3f4/iface2\.iqiyi\.com)/views(?:_menus)?/3\.0/home_top_menu/?(?:\?|$), requires-body=true, max-size=2097152, timeout=5, argument=debug={{{debug}}}, script-path=https://raw.githubusercontent.com/s20210117/module-mihomo/main/iqiyi/iqiyi-adblock.js
 iqiyi-video-feed = type=http-response, pattern=^https?://iface2\.iqiyi\.com/video_feed/3\.0/(?:profile|pre_load)/?(?:\?|$), requires-body=true, max-size=4194304, timeout=5, argument=debug={{{debug}}}, script-path=https://raw.githubusercontent.com/s20210117/module-mihomo/main/iqiyi/iqiyi-adblock.js
 iqiyi-pop-control = type=http-response, pattern=^https?://iface2\.iqiyi\.com/views_pop/3\.0/pop_control/?(?:\?|$), requires-body=true, max-size=2097152, timeout=5, argument=debug={{{debug}}}, script-path=https://raw.githubusercontent.com/s20210117/module-mihomo/main/iqiyi/iqiyi-adblock.js
 iqiyi-init-login = type=http-response, pattern=^https?://iface2\.iqiyi\.com/control/3\.0/init_login/?(?:\?|$), requires-body=true, max-size=2097152, timeout=5, argument=debug={{{debug}}}, script-path=https://raw.githubusercontent.com/s20210117/module-mihomo/main/iqiyi/iqiyi-adblock.js
 iqiyi-player-ads = type=http-response, pattern=^https?://(?:kjp|t7z)\.cupid\.iqiyi\.com/mixer/?(?:\?|$), requires-body=true, max-size=2097152, timeout=5, argument=debug={{{debug}}}, script-path=https://raw.githubusercontent.com/s20210117/module-mihomo/main/iqiyi/iqiyi-adblock.js
 
 [MITM]
-hostname = %APPEND% access.if.iqiyi.com, api.iqiyi.com, cards.iqiyi.com, comment-card.iqiyi.com, iface2.iqiyi.com, kjp.cupid.iqiyi.com, t7z.cupid.iqiyi.com
+hostname = %APPEND% access.if.iqiyi.com, api.iqiyi.com, cards.iqiyi.com, comment-card.iqiyi.com, iface2.iqiyi.com, kjp.cupid.iqiyi.com, t7z.cupid.iqiyi.com, msg.qy.net, api-access.pangolin-sdk-toutiao.com, api-access.pangolin-sdk-toutiao1.com, api-access.pangolin-sdk-toutiao-b.com, log-api.pangolin-sdk-toutiao-b.com

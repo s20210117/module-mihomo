@@ -185,7 +185,9 @@
         var recommendations = host === "www" &&
             /^\/api\/v4\/(?:articles|answers)\/\d+\/recommendations?\/?$/.test(path);
         var nextAddress = host === "api" && /^\/next-(render|bff|data)\/?$/.exec(path);
-        var next = Boolean(nextAddress);
+        var simpleNext = host === "api" && /^\/simple-next-render\/?$/.test(path);
+        var contentNext = host === "api" && /^\/next-content-render\/?$/.test(path);
+        var next = Boolean(nextAddress) || simpleNext || contentNext;
         var search = host === "api" && /^\/search\/recommend_query(?:\/v2)?\/?$/.test(path);
         var searchPreset = host === "api" && /^\/search\/preset_words\/?$/.test(path);
         var detail = (host === "api" || host === "page-info") &&
@@ -258,9 +260,10 @@
             }
         }
 
-        if (feed || question || recommendations || (nextAddress && nextAddress[1] === "render")) {
+        if (feed || question || recommendations || simpleNext || (nextAddress && nextAddress[1] === "render")) {
             filter(body, "data", advert);
         }
+        if (contentNext) filter(body, "segments", advertCard);
         if (nestedHot && object(body.data)) filter(body.data, "data", advert);
         if (nextAddress && nextAddress[1] === "bff") filter(body, "data", bffAdvert);
         if (nextAddress && nextAddress[1] === "data") {
@@ -297,6 +300,7 @@
             describeItems("dataV1", body.dataV1);
             if (object(body.data)) describeItems("data.data", body.data.data);
         }
+        if (contentNext) describeItems("segments", body.segments);
         if (detail) {
             describeItems("structured_content.segments",
                 object(body.structured_content) ? body.structured_content.segments : null);

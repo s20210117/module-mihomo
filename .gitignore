@@ -1,3 +1,6 @@
 .DS_Store
 __pycache__/
 *.py[cod]
+/cve-2026-114015/mac/capture/
+/cve-2026-114015/mac/.cve-2026-114015.pid
+/cve-2026-114015/mac/*.log

@@ -1,5 +1,5 @@
 // 接口与广告字段参考 QingRex/LoonKissSurge 的爱奇艺模块（原作者可莉）。
-// 独立精简实现，处理明确广告字段与首页短视频横滑推荐卡片。
+// 独立精简实现，处理明确广告字段、首页短视频推荐与顶部运营插入频道。
 (function () {
     "use strict";
     var result = {}, changes = [], endpoint = "", json = null;
@@ -98,6 +98,48 @@
         });
         return before - body.cards.length;
     }
+    function insertedChannel(item) {
+        var other = object(item) ? item.other : null;
+        if (!object(other) || !enabled(other.is_operation)) return false;
+        var position = json ? json.number(other.inserted_pos) : other.inserted_pos;
+        if (typeof position === "string") {
+            position = position.trim();
+            if (!/^[0-9]+$/.test(position)) return false;
+            position = Number(position);
+        }
+        // 未标记、零、负数或未知格式不视为强插，避免误删普通/自选频道。
+        return typeof position === "number" && isFinite(position) && position > 0 &&
+            position <= 9007199254740991 && Math.floor(position) === position;
+    }
+    function cleanInsertedChannels(body) {
+        if (!Array.isArray(body.cards)) return 0;
+        var removed = 0, removedIds = Object.create(null);
+        body.cards.forEach(function (card) {
+            if (!object(card) || !Array.isArray(card.items)) return;
+            card.items = card.items.filter(function (item) {
+                if (!insertedChannel(item)) return true;
+                var id = json ? json.number(item._id) : item._id;
+                if ((typeof id === "string" && id) || typeof id === "number") {
+                    removedIds[String(id)] = true;
+                }
+                removed++;
+                return false;
+            });
+        });
+        // 同一条目可能同时出现在热导航数据中；只清理已确认被移除的 ID。
+        if (removed && Array.isArray(body.hot_top_cards)) {
+            body.hot_top_cards.forEach(function (card) {
+                if (!object(card) || !Array.isArray(card.items)) return;
+                card.items = card.items.filter(function (item) {
+                    if (!object(item)) return true;
+                    var id = json ? json.number(item._id) : item._id;
+                    if (!((typeof id === "string" && id) || typeof id === "number")) return true;
+                    return !Object.prototype.hasOwnProperty.call(removedIds, String(id));
+                });
+            });
+        }
+        return removed;
+    }
     function pruneBlockClass(node, depth) {
         if (!node || typeof node !== "object" || depth > 24) return 0;
         var removed = 0;
@@ -142,15 +184,20 @@
             var videoFeed = host === "iface2.iqiyi.com" && /^\/video_feed\/3\.0\/(?:profile|pre_load)\/?$/.test(path);
             var popControl = host === "iface2.iqiyi.com" && /^\/views_pop\/3\.0\/pop_control\/?$/.test(path);
             var initLogin = host === "iface2.iqiyi.com" && /^\/control\/3\.0\/init_login\/?$/.test(path);
+            var topMenu = host === "iface2.iqiyi.com" && /^\/views(?:_menus)?\/3\.0\/home_top_menu\/?$/.test(path);
             var mixer = /^(?:kjp|t7z)\.cupid\.iqiyi\.com$/.test(host) && /^\/mixer\/?$/.test(path);
             var status = Number(res.statusCode || res.status);
             var headers = res.headers || {};
             var ct = Object.keys(headers).filter(function (k) { return k.toLowerCase() === "content-type"; }).map(function (k) { return String(headers[k]); }).join(";");
-            if ((cards || waterfall || comments || config || mixer || videoFeed || popControl || initLogin) && (!status || (status >= 200 && status < 300)) && typeof res.body === "string" && (!ct || /\b(?:application|text)\/(?:[\w.-]+\+)?json\b/i.test(ct))) {
+            if ((cards || waterfall || comments || config || mixer || videoFeed || popControl || initLogin || topMenu) && (!status || (status >= 200 && status < 300)) && typeof res.body === "string" && (!ct || /\b(?:application|text)\/(?:[\w.-]+\+)?json\b/i.test(ct))) {
                 endpoint = host + path;
                 json = losslessJSON(res.body);
                 var body = json.value;
                 if (object(body)) {
+                    if (topMenu) {
+                        var removedChannels = cleanInsertedChannels(body);
+                        if (removedChannels) changes.push("顶部运营插入频道 " + removedChannels + " 条");
+                    }
                     if (host === "cards.iqiyi.com" && /^\/(?:views_home\/3\.0\/qy_home|waterfall\/3\.0\/feed)\/?$/.test(path)) {
                         var removedShortVideos = cleanShortVideoCards(body);
                         if (removedShortVideos) changes.push("短视频推荐卡片 " + removedShortVideos + " 条");

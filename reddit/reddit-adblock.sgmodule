@@ -1,9 +1,9 @@
 #!name=Reddit去广告
-#!desc=清理信息流和评论广告，支持冷启动 GraphQL 多段响应，记录处理日志。
+#!desc=清理信息流和评论广告，过滤广告像素及广告标识上报，支持冷启动 GraphQL 多段响应。
 #!author=codex
 #!type=
-#!version=1.0.2
-#!date=2026-12-02
+#!version=1.0.3
+#!date=2026-12-25
 #!tag=Reddit去广告
 #!openurl=https://github.com/s20210117/module-mihomo
 #!system=ios, mac
@@ -13,8 +13,18 @@
 #!arguments=debug:true
 #!arguments-desc=debug：日志开关，true 开启，false 关闭。
 
+[General]
+force-http-engine-hosts = alb.reddit.com, pi.reddit.com, ad.doubleclick.net, imp.control.kochava.com, control.kochava.com
+
+[URL Rewrite]
+^https?://alb\.reddit\.com/i\.gif/?(?:\?|$) - reject-img
+^https?://pi\.reddit\.com/v4/p/?(?:\?|$) - reject-dict
+^https?://ad\.doubleclick\.net/ddm/(?:trackimp|trackclk)/ - reject
+^https?://imp\.control\.kochava\.com/track/impression/?(?:\?|$) - reject
+^https?://control\.kochava\.com/v1/cpi/click/?(?:\?|$) - reject
+
 [Script]
 reddit-adblock = type=http-response, pattern=^https://gql(?:-fed)?\.reddit\.com(?::443)?/(?:\?|$), requires-body=true, max-size=8388608, timeout=5, argument=debug={{{debug}}}, script-path=https://raw.githubusercontent.com/s20210117/module-mihomo/main/reddit/reddit-adblock.js
 
 [MITM]
-hostname = %APPEND% gql.reddit.com, gql-fed.reddit.com
+hostname = %APPEND% gql.reddit.com, gql-fed.reddit.com, alb.reddit.com, pi.reddit.com, ad.doubleclick.net, imp.control.kochava.com, control.kochava.com

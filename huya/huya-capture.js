@@ -97,7 +97,9 @@
             host === "y2261a742d6a43b3-sbn47atc.ext.huya.com" ||
             host === "diy-assets.msstatic.com" ||
             host === "hyext-sdk.msstatic.com" ||
-            host === "fileserver.cdn.huya.com";
+            host === "fileserver.cdn.huya.com" ||
+            host === "y2261a742d6a43b3-i5yf56tp.ext.huya.com" ||
+            host === "f38fbccbe9d6e02b-7q5dta52.ext.huya.com";
     }
 
     function endpoint(value) {

@@ -1,9 +1,9 @@
 #!name=虎牙去广告
-#!desc=拦截虎牙广告接口、开屏素材、广告 SDK 域名与官方推广页。
+#!desc=拦截虎牙广告接口、腾讯广告素材与上报、穿山甲备用入口、开屏素材与官方推广小窗。
 #!author=codex
 #!type=
-#!version=1.0.10
-#!date=2026-12-01
+#!version=1.0.15
+#!date=2026-12-25
 #!tag=虎牙去广告
 #!openurl=https://github.com/s20210117/module-mihomo
 #!system=ios, mac
@@ -12,7 +12,7 @@
 #!category=去广告
 
 [General]
-force-http-engine-hosts = business.msstatic.com, cdnfile1.msstatic.com, live-ads.huya.com, zt.huya.com
+force-http-engine-hosts = business.msstatic.com, cdnfile1.msstatic.com, live-ads.huya.com, zt.huya.com, us.l.qq.com, adsmind.gdtimg.com, api-access.pangolin-sdk-toutiao.com, api-access.pangolin-sdk-toutiao1.com, api-access.pangolin-sdk-toutiao-b.com, sf6-fe-tos.pglstatp-toutiao.com, rpt.gdt.qq.com, sdkreport.e.qq.com, v.gdt.qq.com, vr.gdt.qq.com, p.l.qq.com, log-api.pangolin-sdk-toutiao-b.com
 
 [Rule]
 DOMAIN,livewebbs2pcdn.msstatic.com,REJECT
@@ -25,13 +25,25 @@ DOMAIN,sf3-fe-tos.pglstatp-toutiao.com,REJECT
 DOMAIN,pgdt.gtimg.cn,REJECT
 DOMAIN,tangram.e.qq.com,REJECT
 DOMAIN,us.l.qq.com,REJECT
+DOMAIN,adsmind.gdtimg.com,REJECT
+DOMAIN,api-access.pangolin-sdk-toutiao1.com,REJECT
+DOMAIN,api-access.pangolin-sdk-toutiao-b.com,REJECT
 
 [URL Rewrite]
 ^https?://business\.msstatic\.com/advertiser(?:[/?]|$) - reject-dict
 ^https?://business\.msstatic\.com/dsp/public/sdkconfig\.xml/?(?:\?|$) - reject
 ^https?://cdnfile1\.msstatic\.com/cdnfile/appad/ - reject-img
 ^https?://live-ads\.huya\.com/live/getAllEntrance/?(?:\?|$) - reject-dict
-^https?://zt\.huya\.com/(?:8cc59b08|a215cf20|8bec7583|7c389ad1)/mobile/index\.html/?(?:\?|$) - reject
+^https?://us\.l\.qq\.com/exapp/?(?:\?|$) - reject-dict
+^https?://rpt\.gdt\.qq\.com/(?:creative_view|monitor_report_process)/?(?:\?|$) - reject-dict
+^https?://sdkreport\.e\.qq\.com/(?:link_event|monitor_report)/?(?:\?|$) - reject-dict
+^https?://(?:v|vr)\.gdt\.qq\.com/gdt_stats\.fcg/?(?:\?|$) - reject-dict
+^https?://p\.l\.qq\.com/p/?(?:\?|$) - reject
+^https?://log-api\.pangolin-sdk-toutiao-b\.com/service/2/app_log/?(?:\?|$) - reject-dict
+^https?://adsmind\.gdtimg\.com/ads_svp_video__[^/?#]+\.(?:mp4|jpeg)(?:\?|$) - reject
+^https?://api-access\.pangolin-sdk-toutiao(?:1|-b)?\.com/api/ad/union/ - reject-dict
+^https?://sf6-fe-tos\.pglstatp-toutiao\.com/obj/ad-pattern/ - reject
+^https?://zt\.huya\.com/(?:8cc59b08|a215cf20|8bec7583|7c389ad1|92ce0189|9129ec5e|c85ec85d|894c9427|ea37ef23)/mobile/index\.html/?(?:\?|$) - reject
 
 [MITM]
-hostname = %APPEND% business.msstatic.com, cdnfile1.msstatic.com, live-ads.huya.com, zt.huya.com
+hostname = %APPEND% business.msstatic.com, cdnfile1.msstatic.com, live-ads.huya.com, zt.huya.com, us.l.qq.com, adsmind.gdtimg.com, api-access.pangolin-sdk-toutiao.com, api-access.pangolin-sdk-toutiao1.com, api-access.pangolin-sdk-toutiao-b.com, sf6-fe-tos.pglstatp-toutiao.com, rpt.gdt.qq.com, sdkreport.e.qq.com, v.gdt.qq.com, vr.gdt.qq.com, p.l.qq.com, log-api.pangolin-sdk-toutiao-b.com
