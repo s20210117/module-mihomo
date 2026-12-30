@@ -1,0 +1,40 @@
+#!name=QQ 音乐去广告
+#!desc=处理腾讯音乐广告配置与会员活动推广，补充腾讯广告 SDK 配置、开屏模板、素材和广告上报。
+#!author=codex
+#!type=
+#!version=1.0.0
+#!tag=QQ 音乐去广告
+#!openurl=https://github.com/s20210117/module-mihomo
+#!system=ios, mac
+#!homepage=https://github.com/s20210117/module-mihomo
+#!category=去广告
+#!arguments=debug:false
+#!arguments-desc=debug：日志开关，true 开启，false 关闭。
+
+[General]
+force-http-engine-hosts = tmead.y.qq.com, ad.tencentmusic.com, us.l.qq.com, sdkreport.e.qq.com, rpt.gdt.qq.com, t.gdt.qq.com, p.l.qq.com, xs.gdt.qq.com, tangram.e.qq.com, pgdt.gtimg.cn, wallpaper-1258344696.file.myqcloud.com, amsweb-cdn-gz-1258344696.file.myqcloud.com, adcdn6.tencentmusic.com
+
+[URL Rewrite]
+^https?://tmead\.y\.qq\.com/maproxy/getPbCompressAd/?(?:\?|$) - reject
+^https?://ad\.tencentmusic\.com/(?:config/uni|sdk/ad/strategies|sdk/config)/?(?:\?|$) - reject
+^https?://tmead\.y\.qq\.com/mareportsimp/ReportSimpleBatch/?(?:\?|$) - reject-dict
+^https?://tmead\.y\.qq\.com/mareportbatch/(?:reportBatchPb|reportPb|actionPb)/?(?:\?|$) - reject
+^https?://tmead\.y\.qq\.com/mareport/report/?(?:\?|$) - reject
+^https?://us\.l\.qq\.com/exapp/?(?:\?|$) - reject-dict
+^https?://sdkreport\.e\.qq\.com/(?:link_event|monitor_report)/?(?:\?|$) - reject-dict
+^https?://rpt\.gdt\.qq\.com/(?:creative_view|monitor_report_process)/?(?:\?|$) - reject-dict
+^https?://t\.gdt\.qq\.com/conv/inner/api/conv/?(?:\?|$) - reject-dict
+^https?://p\.l\.qq\.com/p/?(?:\?|$) - reject
+^https?://xs\.gdt\.qq\.com/style_factory/(?:module_list|template_list)/?(?:\?|$) - reject-dict
+^https?://tangram\.e\.qq\.com/updateSetting/?(?:\?|$) - reject-dict
+^https?://pgdt\.gtimg\.cn/141/\d+/snscosdownload/SZ/reserved/ - reject
+^https?://wallpaper-1258344696\.file\.myqcloud\.com/hikari/template/\d+_\d+\.json(?:\?|$) - reject
+^https?://amsweb-cdn-gz-1258344696\.file\.myqcloud\.com/(?:ad_client/splash|video/(?:splash|ad_profile_test))/ - reject
+^https?://adcdn6\.tencentmusic\.com/beta/test/ - reject
+
+[Script]
+qqmusic-empty-ad-info = type=http-request, pattern=^https?://tmead\.y\.qq\.com/maproxy/getInfo/?(?:\?|$), argument=debug={{{debug}}}, script-path=https://raw.githubusercontent.com/s20210117/module-mihomo/main/qqmusic/qqmusic-adblock.js, timeout=5
+qqmusic-disable-ad-request = type=http-response, pattern=^https?://ad\.tencentmusic\.com/posconfig/?(?:\?|$), requires-body=true, max-size=0, argument=debug={{{debug}}}, script-path=https://raw.githubusercontent.com/s20210117/module-mihomo/main/qqmusic/qqmusic-adblock.js, timeout=5
+
+[MITM]
+hostname = %APPEND% tmead.y.qq.com, ad.tencentmusic.com, us.l.qq.com, sdkreport.e.qq.com, rpt.gdt.qq.com, t.gdt.qq.com, p.l.qq.com, xs.gdt.qq.com, tangram.e.qq.com, pgdt.gtimg.cn, wallpaper-1258344696.file.myqcloud.com, amsweb-cdn-gz-1258344696.file.myqcloud.com, adcdn6.tencentmusic.com

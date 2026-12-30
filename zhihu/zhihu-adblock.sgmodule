@@ -2,8 +2,8 @@
 #!desc=拦截知乎广告接口、广告追踪和品牌素材，清理推荐、热榜、回答信息流、正文广告卡与搜索建议中的明确广告标记。
 #!author=codex
 #!type=
-#!version=1.0.23
-#!date=2026-12-25
+#!version=1.0.24
+#!date=2026-12-26
 #!tag=知乎去广告
 #!openurl=https://github.com/s20210117/module-mihomo
 #!system=ios, mac
@@ -14,7 +14,7 @@
 #!arguments-desc=debug：日志开关，true 开启，false 关闭。
 
 [General]
-force-http-engine-hosts = sugar.zhihu.com, zhstatic.zhihu.com
+force-http-engine-hosts = sugar.zhihu.com, zhstatic.zhihu.com, p66-ad.adkwai.com
 
 [Rule]
 DOMAIN,appcloud.zhihu.com,REJECT
@@ -25,8 +25,9 @@ IP-CIDR,182.61.194.7/32,REJECT,no-resolve
 IP-CIDR6,2402:4e00:1200:ed00:0:9089:6dac:96b6/128,REJECT,no-resolve
 
 [URL Rewrite]
-^https?://sugar\.zhihu\.com/(?:plutus_adreaper(?:/ad_adx_log)?|glory_adreaper/glory_log|ad-track/(?:zplus_log|customization|dream_third))/?(?:\?|$) - reject-img
+^https?://sugar\.zhihu\.com/(?:plutus_adreaper(?:/ad_adx_log)?|glory_adreaper/glory_log|ad-track/(?:zplus_log|customization|dream_third|adx_log))/?(?:\?|$) - reject-img
 ^https?://zhstatic\.zhihu\.com/brand-ad/image/ - reject
+^https?://p66-ad\.adkwai\.com/bs2/adUnionVideo/ - reject-img
 ^https://api\.zhihu\.com/ad-style-service/request/?(?:\?|$) - reject-dict
 ^https://api\.zhihu\.com/distribute/rhea/qa_ad_card/h5/recommendation/?(?:\?|$) - reject-dict
 ^https://www\.zhihu\.com/commercial_api/banners_v3/mobile_banner/?(?:\?|$) - reject-dict
@@ -55,4 +56,4 @@ zhihu-comments = type=http-response, pattern=^https://api\.zhihu\.com/comment_v5
 zhihu-detail = type=http-response, pattern=^https://(?:api|page-info)\.zhihu\.com/(?:answers|articles)/v\d+/\d+/?(?:\?|$), requires-body=true, max-size=2097152, timeout=5, argument=debug={{{debug}}}, script-path=https://raw.githubusercontent.com/s20210117/module-mihomo/main/zhihu/zhihu-adblock.js
 
 [MITM]
-hostname = %APPEND% api.zhihu.com, web-render.zhihu.com, page-info.zhihu.com, www.zhihu.com, sugar.zhihu.com, zhstatic.zhihu.com
+hostname = %APPEND% api.zhihu.com, web-render.zhihu.com, page-info.zhihu.com, www.zhihu.com, sugar.zhihu.com, zhstatic.zhihu.com, p66-ad.adkwai.com

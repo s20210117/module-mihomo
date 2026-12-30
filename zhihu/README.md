@@ -1,6 +1,10 @@
-# 知乎去广告 1.0.23
+# 知乎去广告 1.0.24
 
 处理推荐、热榜、回答信息流、正文广告卡、评论广告及搜索建议中的明确广告标记。模块包含两个 HTTPDNS 精确域名规则与四条已观察的 IP 规则，URL 重写和响应脚本继续处理对应接口。
+
+1.0.24 补充 `sugar.zhihu.com/ad-track/adx_log` 广告追踪路径，本批记录有 5 次请求；同时按 `p66-ad.adkwai.com/bs2/adUnionVideo/` 拦截快手广告素材，有 1 次实际素材请求，该主机也在知乎 `/commercial_api/real_time_launch_v2` 的广告响应中被引用。
+
+本次响应 JS 未修改。离线回放 38 条既有处理入口的响应，其中 7 条被过滤，无执行异常；普通配置、健康检查和通用日志保持原有处理方式。证据和验证范围见 [2026-12-26 核对记录](../docs/http-audit-2026-12-26.md)。
 
 1.0.23 新增 `sugar.zhihu.com` 的广告曝光、广告追踪路径和 `zhstatic.zhihu.com/brand-ad/image/` 品牌广告素材过滤。本次记录分别包含 74 次和 1 次请求，`sugar.zhihu.com/check_health` 保留。
 

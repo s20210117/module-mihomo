@@ -2,7 +2,7 @@
 // 独立精简实现，处理明确广告字段、首页短视频推荐与顶部运营插入频道。
 (function () {
     "use strict";
-    var result = {}, changes = [], endpoint = "", json = null;
+    var result = {}, changes = [], endpoint = "", json = null, emptyAdCards = 0;
     function object(v) { return v !== null && typeof v === "object" && !Array.isArray(v); }
     // 客户端独立执行各脚本；三个 JSON 过滤器内置相同的 ES5 数字保护逻辑。
     function losslessJSON(text) {
@@ -140,7 +140,7 @@
         }
         return removed;
     }
-    function pruneBlockClass(node, depth) {
+    function pruneBlockClass(node, depth, ownerKey) {
         if (!node || typeof node !== "object" || depth > 24) return 0;
         var removed = 0;
         if (Array.isArray(node)) {
@@ -149,7 +149,17 @@
                 if (object(item) && Object.prototype.hasOwnProperty.call(item, "block_class")) {
                     node.splice(i, 1); removed++;
                 } else {
-                    removed += pruneBlockClass(item, depth + 1);
+                    var hadBlocks = ownerKey === "cards" && object(item) &&
+                        Array.isArray(item.blocks) && item.blocks.length > 0;
+                    var removedChildren = pruneBlockClass(item, depth + 1);
+                    removed += removedChildren;
+                    // 只清理本次删广告后变空的卡片；原本为空或还有内容的容器保留。
+                    if (hadBlocks && removedChildren && item.blocks.length === 0 &&
+                        !(Array.isArray(item.items) && item.items.length) &&
+                        !(Array.isArray(item.cards) && item.cards.length)) {
+                        node.splice(i, 1);
+                        emptyAdCards++;
+                    }
                 }
             }
             return removed;
@@ -159,7 +169,7 @@
             if (object(child) && Object.prototype.hasOwnProperty.call(child, "block_class")) {
                 delete node[key]; removed++;
             } else {
-                removed += pruneBlockClass(child, depth + 1);
+                removed += pruneBlockClass(child, depth + 1, key);
             }
         });
         return removed;
@@ -205,6 +215,7 @@
                     if (cards || waterfall || comments) {
                         var removedCards = waterfall ? pruneBlockClass(body, 0) : cleanCardArrays(body, 0);
                         if (removedCards) changes.push((waterfall ? "block_class 广告对象 " : "广告卡片 ") + removedCards + " 条");
+                        if (emptyAdCards) changes.push("空广告卡片 " + emptyAdCards + " 条");
                         if (object(body.base) && object(body.base.statistics)) {
                             remove(body.base.statistics, "ad_str", "base.statistics.ad_str");
                             remove(body.base.statistics, "ad_str_map", "base.statistics.ad_str_map");

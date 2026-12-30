@@ -8,17 +8,24 @@ Clash-Client 去广告模块、抓广告诊断和相关脚本，按应用分目�
 
 ## HTTP 记录核对
 
+可使用仓库内的 [HTTP 分析工具](tools/README.md) 批量解码导出的 JSONL，并核对模块匹配与脚本回放。工具源代码和依赖清单保存在 `tools/`，生成结果保存在各 session 的 `decoded/`。
+
 首轮已根据导出的 9 个会话、7,801 条 HTTP 记录核对五个应用，补充广告和广告上报路径，详细匹配数和回放结果见 [2026-12-25 核对记录](docs/http-audit-2026-12-25.md)。
+
+随后根据 `session-20261226-094056` 的 4,654 条 HTTP 记录继续核对，新增覆盖 21 次广告素材、追踪和归因 SDK 请求，详见 [2026-12-26 核对记录](docs/http-audit-2026-12-26.md)。
 
 | 应用 | 版本 | 本次处理 |
 | --- | --- | --- |
-| [虎牙](huya/README.md) | 1.0.15 | 补充腾讯广告与穿山甲上报路径、JPEG 广告素材路径 |
-| [知乎](zhihu/README.md) | 1.0.23 | 补充广告追踪和品牌素材，覆盖两类正文续载接口 |
-| [爱奇艺](iqiyi/README.md) | 1.0.18 | 补充广告 SDK、商城场景上报及顶部运营插入频道过滤 |
-| [Reddit](reddit/README.md) | 1.0.3 | 补充广告像素、广告标识及曝光、点击回调 |
-| [YouTube](youtube/README.md) | 1.0.1 | 核对新增 Protobuf 样本，未发现可确认的新增广告结构 |
+| [虎牙](huya/README.md) | 1.0.15 | 当前为回退后的规则基线；冷启动未见开屏，后台回前台仍有广告，尚待定位 |
+| [知乎](zhihu/README.md) | 1.0.24 | 补充广告追踪路径和快手广告素材 |
+| [爱奇艺](iqiyi/README.md) | 1.0.21 | 补充广告曝光上报，清理删除广告后产生的空卡片 |
+| [Reddit](reddit/README.md) | 1.0.4 | 补充广告归因 SDK 配置与测量路径 |
+| [YouTube](youtube/README.md) | 1.0.1 | 本批未观察到相关请求，保持现有实现 |
+| [QQ 音乐](qqmusic/README.md) | 1.0.0 | 补充广告配置、腾讯 SDK 开屏模板、素材及上报；返回无广告列表 |
 
 以上为离线匹配和响应回放结果，实际拦截与播放仍需在手机端验证。
+
+需要连同广告卡片和占位处理时，查看 [广告卡片移除说明](docs/ad-card-removal.md)。图片、像素和上报拦截本身不等于移除页面容器。
 
 ## 在线访问
 
@@ -33,6 +40,7 @@ Clash-Client 去广告模块、抓广告诊断和相关脚本，按应用分目�
 | [虎牙去广告](https://github.com/s20210117/module-mihomo/blob/main/huya/huya-adblock.sgmodule) | [访问](https://raw.githack.com/s20210117/module-mihomo/main/huya/huya-adblock.sgmodule) | [访问](https://s20210117.github.io/module-mihomo/huya/huya-adblock.sgmodule) | [访问](https://raw.githubusercontent.com/s20210117/module-mihomo/main/huya/huya-adblock.sgmodule) |
 | [Reddit去广告](https://github.com/s20210117/module-mihomo/blob/main/reddit/reddit-adblock.sgmodule) | [访问](https://raw.githack.com/s20210117/module-mihomo/main/reddit/reddit-adblock.sgmodule) | [访问](https://s20210117.github.io/module-mihomo/reddit/reddit-adblock.sgmodule) | [访问](https://raw.githubusercontent.com/s20210117/module-mihomo/main/reddit/reddit-adblock.sgmodule) |
 | [YouTube去广告](https://github.com/s20210117/module-mihomo/blob/main/youtube/youtube-adblock.sgmodule) | [访问](https://raw.githack.com/s20210117/module-mihomo/main/youtube/youtube-adblock.sgmodule) | [访问](https://s20210117.github.io/module-mihomo/youtube/youtube-adblock.sgmodule) | [访问](https://raw.githubusercontent.com/s20210117/module-mihomo/main/youtube/youtube-adblock.sgmodule) |
+| [QQ 音乐去广告](https://github.com/s20210117/module-mihomo/blob/main/qqmusic/qqmusic-adblock.sgmodule) | [访问](https://raw.githack.com/s20210117/module-mihomo/main/qqmusic/qqmusic-adblock.sgmodule) | [访问](https://s20210117.github.io/module-mihomo/qqmusic/qqmusic-adblock.sgmodule) | [访问](https://raw.githubusercontent.com/s20210117/module-mihomo/main/qqmusic/qqmusic-adblock.sgmodule) |
 
 ### 抓广告诊断
 
@@ -49,8 +57,10 @@ Clash-Client 去广告模块、抓广告诊断和相关脚本，按应用分目�
 | 文件（GitHub） | raw.githack | GitHub Pages | GitHub Raw |
 | --- | --- | --- | --- |
 | [huya/huya-capture.js](https://github.com/s20210117/module-mihomo/blob/main/huya/huya-capture.js) | [访问](https://raw.githack.com/s20210117/module-mihomo/main/huya/huya-capture.js) | [访问](https://s20210117.github.io/module-mihomo/huya/huya-capture.js) | [访问](https://raw.githubusercontent.com/s20210117/module-mihomo/main/huya/huya-capture.js) |
+| [huya/huya-adblock.js](https://github.com/s20210117/module-mihomo/blob/main/huya/huya-adblock.js) | [访问](https://raw.githack.com/s20210117/module-mihomo/main/huya/huya-adblock.js) | [访问](https://s20210117.github.io/module-mihomo/huya/huya-adblock.js) | [访问](https://raw.githubusercontent.com/s20210117/module-mihomo/main/huya/huya-adblock.js) |
 | [iqiyi/iqiyi-adblock.js](https://github.com/s20210117/module-mihomo/blob/main/iqiyi/iqiyi-adblock.js) | [访问](https://raw.githack.com/s20210117/module-mihomo/main/iqiyi/iqiyi-adblock.js) | [访问](https://s20210117.github.io/module-mihomo/iqiyi/iqiyi-adblock.js) | [访问](https://raw.githubusercontent.com/s20210117/module-mihomo/main/iqiyi/iqiyi-adblock.js) |
 | [iqiyi/iqiyi-capture.js](https://github.com/s20210117/module-mihomo/blob/main/iqiyi/iqiyi-capture.js) | [访问](https://raw.githack.com/s20210117/module-mihomo/main/iqiyi/iqiyi-capture.js) | [访问](https://s20210117.github.io/module-mihomo/iqiyi/iqiyi-capture.js) | [访问](https://raw.githubusercontent.com/s20210117/module-mihomo/main/iqiyi/iqiyi-capture.js) |
+| [qqmusic/qqmusic-adblock.js](https://github.com/s20210117/module-mihomo/blob/main/qqmusic/qqmusic-adblock.js) | [访问](https://raw.githack.com/s20210117/module-mihomo/main/qqmusic/qqmusic-adblock.js) | [访问](https://s20210117.github.io/module-mihomo/qqmusic/qqmusic-adblock.js) | [访问](https://raw.githubusercontent.com/s20210117/module-mihomo/main/qqmusic/qqmusic-adblock.js) |
 | [reddit/reddit-adblock.js](https://github.com/s20210117/module-mihomo/blob/main/reddit/reddit-adblock.js) | [访问](https://raw.githack.com/s20210117/module-mihomo/main/reddit/reddit-adblock.js) | [访问](https://s20210117.github.io/module-mihomo/reddit/reddit-adblock.js) | [访问](https://raw.githubusercontent.com/s20210117/module-mihomo/main/reddit/reddit-adblock.js) |
 | [reddit/reddit-capture.js](https://github.com/s20210117/module-mihomo/blob/main/reddit/reddit-capture.js) | [访问](https://raw.githack.com/s20210117/module-mihomo/main/reddit/reddit-capture.js) | [访问](https://s20210117.github.io/module-mihomo/reddit/reddit-capture.js) | [访问](https://raw.githubusercontent.com/s20210117/module-mihomo/main/reddit/reddit-capture.js) |
 | [youtube/youtube-adblock.js](https://github.com/s20210117/module-mihomo/blob/main/youtube/youtube-adblock.js) | [访问](https://raw.githack.com/s20210117/module-mihomo/main/youtube/youtube-adblock.js) | [访问](https://s20210117.github.io/module-mihomo/youtube/youtube-adblock.js) | [访问](https://raw.githubusercontent.com/s20210117/module-mihomo/main/youtube/youtube-adblock.js) |
@@ -70,9 +80,9 @@ Clash-Client 去广告模块、抓广告诊断和相关脚本，按应用分目�
 
 ### 应用去广告模块
 
-在客户端模块列表添加对应去广告模块。除虎牙外，正式模块会下载本仓库的 JS；无需单独导入脚本。HTTPS 接口处理需要开启解密并信任客户端的 CA 证书。模块不引用广告 YAML 或 MRS，日常不需要运行诊断接收器。
+在客户端模块列表添加对应去广告模块。正式模块会自动下载本仓库对应 JS，无需单独导入脚本。HTTPS 接口处理需要开启解密并信任客户端的 CA 证书。模块不引用广告 YAML 或 MRS，日常不需要运行诊断接收器。
 
-知乎与虎牙模块包含各自的域名规则。爱奇艺、Reddit 和 YouTube 通过接口匹配与响应脚本处理。各模块的范围、来源和已知限制见应用目录的 README。
+知乎与虎牙模块包含各自的域名规则，虎牙当前正式文件为不含外部 JS 的 `1.0.15`。爱奇艺、Reddit 和 YouTube 通过接口匹配与响应脚本处理。QQ 音乐通过广告接口拒绝、无广告回复及配置改写处理，补充开屏模板和素材。新增处理的手机端效果仍需复测，各模块的范围、来源和已知限制见应用目录的 README。
 
 ### anti-AD 域名拦截
 
@@ -156,6 +166,7 @@ python3 -B -u zhihu/capture_server.py
 ## 目录
 
 - `zhihu/`、`iqiyi/`、`huya/`、`reddit/`、`youtube/`：模块、JS、诊断接收器与说明。
+- `qqmusic/`：QQ 音乐去广告模块与说明。
 - `demo/`：简单模块、策略组覆写和 anti-AD 域名拦截脚本示例。
 - `serve.py`：独立的本地下载服务。
 

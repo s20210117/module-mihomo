@@ -1,0 +1,13 @@
+#!name=虎牙HTTPDNS路径验证
+#!desc=用户复测仍有回前台广告，本验证未解决问题；请关闭并移除此模块，不作为默认规则使用。
+#!author=codex
+#!version=1.0.0
+#!system=ios, mac
+#!category=调试
+#!homepage=https://github.com/s20210117/module-mihomo
+
+[General]
+force-http-engine-hosts = %APPEND% cdn.wup.huya.com:80
+
+[URL Rewrite]
+^http://cdn\.wup\.huya\.com(?::80)?/launch/queryHttpDns/?(?:\?[^#]*)?$ - reject

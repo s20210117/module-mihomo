@@ -1,6 +1,10 @@
-# Reddit 去广告 1.0.3
+# Reddit 去广告 1.0.4
 
 处理 `gql.reddit.com/` 和 `gql-fed.reddit.com/` 的 GraphQL 响应：移除首页、热门、社区和新闻信息流中的 `AdPost`、包含 `AdMetadataCell` 的条目，以及评论区 `pdpCommentsAds.adPosts`。
+
+1.0.4 补充广告归因 SDK 的 6 类精确路径：`muf.app-ads-services.com/muf/psm/{config,groupids}`、`odf.app-ads-services.com/odf/config` 和 `odm.app-ads-services.com/odm/{config,psm,validate}`。本批记录各有 1 次请求，User-Agent 均指向 Reddit。按路径拒绝这些 SDK 配置与测量请求，不改写其协议正文。
+
+响应 JS 未修改。离线回放 84 条 GraphQL 响应，其中 8 条被过滤，无执行异常。`w3-reporting.reddit.com/reports` 的 29 次请求包含 334 条计数器与直方图指标，缺少广告专用证据，因此未新增拦截。认证、设备证明和正常内容接口保留，详见 [2026-12-26 核对记录](../docs/http-audit-2026-12-26.md)。
 
 1.0.3 补充 `alb.reddit.com/i.gif` 广告像素和 `pi.reddit.com/v4/p` 广告标识上报的精确路径过滤，本次记录分别包含 20 次与 43 次请求。前者也出现在 GraphQL 的 `AdEvent` 回调中；后者的表单包含 `request_apple_ios_aid`、`platform_device_id` 等广告及设备标识字段。
 

@@ -1,0 +1,5 @@
+brotli>=1.1,<2
+charset-normalizer>=3.3,<4
+protobuf>=4.25,<7
+zstandard>=0.22,<1
+Pillow>=10.4

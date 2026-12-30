@@ -1,0 +1,17 @@
+#!name=虎牙回前台路径诊断
+#!desc=记录三个目标主机的 HTTP 80 路径，并检查 HTTPDNS 请求体中的已知方法标记。
+#!author=codex
+#!version=1.0.3
+#!system=ios, mac
+#!category=调试
+#!homepage=https://github.com/s20210117/module-mihomo
+#!arguments=debug:true
+#!arguments-desc=debug：诊断日志开关，默认开启；复现完成后关闭本诊断模块。
+
+[General]
+force-http-engine-hosts = %APPEND% cdn.wup.huya.com:80, livewebbs2.msstatic.com:80, qn-livewebbs2pcdn.msstatic.com:80
+
+[Script]
+huya-startup-httpdns-request = type=http-request, pattern=^http://cdn\.wup\.huya\.com(?::80)?/launch/queryHttpDns/?(?:\?[^#]*)?$, requires-body=true, binary-body-mode=true, max-size=262144, argument=phase=httpdns&debug={{{debug}}}, script-path=https://raw.githubusercontent.com/s20210117/module-mihomo/main/huya/huya-startup-capture.js?v=1.0.3, timeout=2
+huya-startup-path-request = type=http-request, pattern=^http://(?:cdn\.wup\.huya\.com(?::80)?/(?!launch/queryHttpDns/?(?:\?|$))|(?:livewebbs2\.msstatic\.com|qn-livewebbs2pcdn\.msstatic\.com)(?::80)?/), argument=debug={{{debug}}}, script-path=https://raw.githubusercontent.com/s20210117/module-mihomo/main/huya/huya-startup-capture.js?v=1.0.3, timeout=2
+huya-startup-path-response = type=http-response, pattern=^http://(?:cdn\.wup\.huya\.com|livewebbs2\.msstatic\.com|qn-livewebbs2pcdn\.msstatic\.com)(?::80)?/, argument=debug={{{debug}}}, script-path=https://raw.githubusercontent.com/s20210117/module-mihomo/main/huya/huya-startup-capture.js?v=1.0.3, timeout=2
